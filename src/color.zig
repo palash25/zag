@@ -1,289 +1,172 @@
 const std = @import("std");
 
-const AnsiColor = u8;
+pub const AnsiColor = enum(u8) {
+    Default = 0,
+    // AliceBlue = 255,
+    // AntiqueWhite = 255,
+    Aqua = 14,
+    Aquamarine = 122,
+    //Azure = 15,
+    // Beige = 230,
+    Bisque = 224,
+    Black = 188, // dummy value
+    // BlanchedAlmond = 230,
+    Blue = 12,
+    BlueViolet = 92,
+    Brown = 88,
+    BurlyWood = 180,
+    CadetBlue = 73,
+    Chartreuse = 118,
+    Chocolate = 166,
+    Coral = 209,
+    CornflowerBlue = 68,
+    // Cornsilk = 230,
+    Crimson = 161,
+    // Cyan = 14,
+    DarkBlue = 18,
+    DarkCyan = 30,
+    DarkGoldenrod = 136,
+    DarkGray = 248,
+    DarkGreen = 22,
+    DarkKhaki = 143,
+    DarkMagenta = 90,
+    DarkOliveGreen = 59,
+    DarkOrange = 208,
+    DarkOrchid = 134,
+    // DarkRed = 88,
+    DarkSalmon = 173,
+    DarkSeaGreen = 108,
+    DarkSlateBlue = 60,
+    DarkSlateGray = 238,
+    DarkTurquoise = 44,
+    // DarkViolet = 92,
+    DeepPink = 198,
+    DeepSkyBlue = 39,
+    DimGray = 242,
+    DodgerBlue = 33,
+    Firebrick = 124,
+    // FloralWhite = 15,
+    ForestGreen = 28,
+    Fuchsia = 13,
+    Gainsboro = 253,
+    // GhostWhite = 15,
+    Gold = 220,
+    Goldenrod = 178,
+    Gray = 8,
+    Green = 2,
+    GreenYellow = 155,
+    // Honeydew = 15,
+    HotPink = 205,
+    IndianRed = 167,
+    Indigo = 54,
+    // Ivory = 15,
+    Khaki = 222,
+    Lavender = 254,
+    // LavenderBlush = 255,
+    // LawnGreen = 118,
+    // LemonChiffon = 230,
+    LightBlue = 152,
+    LightCoral = 210,
+    LightCyan = 195,
+    // LightGoldenrodYellow = 230,
+    LightGray = 252,
+    LightGreen = 120,
+    LightPink = 217,
+    LightSalmon = 216,
+    LightSeaGreen = 37,
+    LightSkyBlue = 117,
+    LightSlateGray = 103,
+    // LightSteelBlue = 152,
+    // LightYellow = 230,
+    Lime = 10,
+    LimeGreen = 77,
+    // Linen = 255,
+    // Magenta = 13,
+    Maroon = 1,
+    MediumAquamarine = 79,
+    MediumBlue = 20,
+    // MediumOrchid = 134,
+    MediumPurple = 98,
+    MediumSeaGreen = 72,
+    MediumSlateBlue = 99,
+    MediumSpringGreen = 48,
+    MediumTurquoise = 80,
+    MediumVioletRed = 162,
+    MidnightBlue = 17,
+    // MintCream = 15,
+    // MistyRose = 224,
+    // Moccasin = 223,
+    // NavajoWhite = 223,
+    Navy = 4,
+    // OldLace = 230,
+    Olive = 3,
+    OliveDrab = 64,
+    Orange = 214,
+    OrangeRed = 202,
+    Orchid = 170,
+    // PaleGoldenrod = 223,
+    // PaleGreen = 120,
+    PaleTurquoise = 159,
+    PaleVioletRed = 168,
+    // PapayaWhip = 230,
+    // PeachPuff = 223,
+    // Peru = 173,
+    Pink = 218,
+    Plum = 182,
+    // PowderBlue = 152,
+    Purple = 5,
+    Red = 9,
+    RosyBrown = 138,
+    RoyalBlue = 63,
+    SaddleBrown = 94,
+    // Salmon = 210,
+    SandyBrown = 215,
+    SeaGreen = 29,
+    // SeaShell = 15,
+    Sienna = 131,
+    Silver = 7,
+    // SkyBlue = 117,
+    SlateBlue = 62,
+    SlateGray = 66,
+    //Snow = 15,
+    // SpringGreen = 48,
+    SteelBlue = 67,
+    // Tan = 180,
+    Teal = 6,
+    // Thistle = 182,
+    Tomato = 203,
+    // Turquoise = 80,
+    Violet = 213,
+    // Wheat = 223,
+    White = 15,
+    // WhiteSmoke = 255,
+    Yellow = 11,
+    YellowGreen = 149,
 
-const Default: AnsiColor = 0;
-const AliceBlue: AnsiColor = 255;
-const AntiqueWhite: AnsiColor = 255;
-const Aqua: AnsiColor = 14;
-const Aquamarine: AnsiColor = 122;
-const Azure: AnsiColor = 15;
-const Beige: AnsiColor = 230;
-const Bisque: AnsiColor = 224;
-const Black: AnsiColor = 188; // dummy value
-const BlanchedAlmond: AnsiColor = 230;
-const Blue: AnsiColor = 12;
-const BlueViolet: AnsiColor = 92;
-const Brown: AnsiColor = 88;
-const BurlyWood: AnsiColor = 180;
-const CadetBlue: AnsiColor = 73;
-const Chartreuse: AnsiColor = 118;
-const Chocolate: AnsiColor = 166;
-const Coral: AnsiColor = 209;
-const CornflowerBlue: AnsiColor = 68;
-const Cornsilk: AnsiColor = 230;
-const Crimson: AnsiColor = 161;
-const Cyan: AnsiColor = 14;
-const DarkBlue: AnsiColor = 18;
-const DarkCyan: AnsiColor = 30;
-const DarkGoldenrod: AnsiColor = 136;
-const DarkGray: AnsiColor = 248;
-const DarkGreen: AnsiColor = 22;
-const DarkKhaki: AnsiColor = 143;
-const DarkMagenta: AnsiColor = 90;
-const DarkOliveGreen: AnsiColor = 59;
-const DarkOrange: AnsiColor = 208;
-const DarkOrchid: AnsiColor = 134;
-const DarkRed: AnsiColor = 88;
-const DarkSalmon: AnsiColor = 173;
-const DarkSeaGreen: AnsiColor = 108;
-const DarkSlateBlue: AnsiColor = 60;
-const DarkSlateGray: AnsiColor = 238;
-const DarkTurquoise: AnsiColor = 44;
-const DarkViolet: AnsiColor = 92;
-const DeepPink: AnsiColor = 198;
-const DeepSkyBlue: AnsiColor = 39;
-const DimGray: AnsiColor = 242;
-const DodgerBlue: AnsiColor = 33;
-const Firebrick: AnsiColor = 124;
-const FloralWhite: AnsiColor = 15;
-const ForestGreen: AnsiColor = 28;
-const Fuchsia: AnsiColor = 13;
-const Gainsboro: AnsiColor = 253;
-const GhostWhite: AnsiColor = 15;
-const Gold: AnsiColor = 220;
-const Goldenrod: AnsiColor = 178;
-const Gray: AnsiColor = 8;
-const Green: AnsiColor = 2;
-const GreenYellow: AnsiColor = 155;
-const Honeydew: AnsiColor = 15;
-const HotPink: AnsiColor = 205;
-const IndianRed: AnsiColor = 167;
-const Indigo: AnsiColor = 54;
-const Ivory: AnsiColor = 15;
-const Khaki: AnsiColor = 222;
-const Lavender: AnsiColor = 254;
-const LavenderBlush: AnsiColor = 255;
-const LawnGreen: AnsiColor = 118;
-const LemonChiffon: AnsiColor = 230;
-const LightBlue: AnsiColor = 152;
-const LightCoral: AnsiColor = 210;
-const LightCyan: AnsiColor = 195;
-const LightGoldenrodYellow: AnsiColor = 230;
-const LightGray: AnsiColor = 252;
-const LightGreen: AnsiColor = 120;
-const LightPink: AnsiColor = 217;
-const LightSalmon: AnsiColor = 216;
-const LightSeaGreen: AnsiColor = 37;
-const LightSkyBlue: AnsiColor = 117;
-const LightSlateGray: AnsiColor = 103;
-const LightSteelBlue: AnsiColor = 152;
-const LightYellow: AnsiColor = 230;
-const Lime: AnsiColor = 10;
-const LimeGreen: AnsiColor = 77;
-const Linen: AnsiColor = 255;
-const Magenta: AnsiColor = 13;
-const Maroon: AnsiColor = 1;
-const MediumAquamarine: AnsiColor = 79;
-const MediumBlue: AnsiColor = 20;
-const MediumOrchid: AnsiColor = 134;
-const MediumPurple: AnsiColor = 98;
-const MediumSeaGreen: AnsiColor = 72;
-const MediumSlateBlue: AnsiColor = 99;
-const MediumSpringGreen: AnsiColor = 48;
-const MediumTurquoise: AnsiColor = 80;
-const MediumVioletRed: AnsiColor = 162;
-const MidnightBlue: AnsiColor = 17;
-const MintCream: AnsiColor = 15;
-const MistyRose: AnsiColor = 224;
-const Moccasin: AnsiColor = 223;
-const NavajoWhite: AnsiColor = 223;
-const Navy: AnsiColor = 4;
-const OldLace: AnsiColor = 230;
-const Olive: AnsiColor = 3;
-const OliveDrab: AnsiColor = 64;
-const Orange: AnsiColor = 214;
-const OrangeRed: AnsiColor = 202;
-const Orchid: AnsiColor = 170;
-const PaleGoldenrod: AnsiColor = 223;
-const PaleGreen: AnsiColor = 120;
-const PaleTurquoise: AnsiColor = 159;
-const PaleVioletRed: AnsiColor = 168;
-const PapayaWhip: AnsiColor = 230;
-const PeachPuff: AnsiColor = 223;
-const Peru: AnsiColor = 173;
-const Pink: AnsiColor = 218;
-const Plum: AnsiColor = 182;
-const PowderBlue: AnsiColor = 152;
-const Purple: AnsiColor = 5;
-const Red: AnsiColor = 9;
-const RosyBrown: AnsiColor = 138;
-const RoyalBlue: AnsiColor = 63;
-const SaddleBrown: AnsiColor = 94;
-const Salmon: AnsiColor = 210;
-const SandyBrown: AnsiColor = 215;
-const SeaGreen: AnsiColor = 29;
-const SeaShell: AnsiColor = 15;
-const Sienna: AnsiColor = 131;
-const Silver: AnsiColor = 7;
-const SkyBlue: AnsiColor = 117;
-const SlateBlue: AnsiColor = 62;
-const SlateGray: AnsiColor = 66;
-const Snow: AnsiColor = 15;
-const SpringGreen: AnsiColor = 48;
-const SteelBlue: AnsiColor = 67;
-const Tan: AnsiColor = 180;
-const Teal: AnsiColor = 6;
-const Thistle: AnsiColor = 182;
-const Tomato: AnsiColor = 203;
-const Turquoise: AnsiColor = 80;
-const Violet: AnsiColor = 213;
-const Wheat: AnsiColor = 223;
-const White: AnsiColor = 15;
-const WhiteSmoke: AnsiColor = 255;
-const Yellow: AnsiColor = 11;
-const YellowGreen: AnsiColor = 149;
+    pub fn toString(c: AnsiColor) []const u8 {
+        if (c == AnsiColor.Default) {
+            return "\x1b[0m";
+        }
+        //var color = c;
+        //if (color == AnsiColor.Black) {
+        //    color = AnsiColor.Default;
+        //}
 
-const ColorNames = std.StringHashMap(AnsiColor).init(.{
-    .{ "default", Default },
-    .{ "aliceblue", AliceBlue },
-    .{ "antiquewhite", AntiqueWhite },
-    .{ "aqua", Aqua },
-    .{ "aquamarine", Aquamarine },
-    .{ "azure", Azure },
-    .{ "beige", Beige },
-    .{ "bisque", Bisque },
-    .{ "black", Black },
-    .{ "blanchedalmond", BlanchedAlmond },
-    .{ "blue", Blue },
-    .{ "blueviolet", BlueViolet },
-    .{ "brown", Brown },
-    .{ "burlywood", BurlyWood },
-    .{ "cadetblue", CadetBlue },
-    .{ "chartreuse", Chartreuse },
-    .{ "chocolate", Chocolate },
-    .{ "coral", Coral },
-    .{ "cornflowerblue", CornflowerBlue },
-    .{ "cornsilk", Cornsilk },
-    .{ "crimson", Crimson },
-    .{ "cyan", Cyan },
-    .{ "darkblue", DarkBlue },
-    .{ "darkcyan", DarkCyan },
-    .{ "darkgoldenrod", DarkGoldenrod },
-    .{ "darkgray", DarkGray },
-    .{ "darkgreen", DarkGreen },
-    .{ "darkkhaki", DarkKhaki },
-    .{ "darkmagenta", DarkMagenta },
-    .{ "darkolivegreen", DarkOliveGreen },
-    .{ "darkorange", DarkOrange },
-    .{ "darkorchid", DarkOrchid },
-    .{ "darkred", DarkRed },
-    .{ "darksalmon", DarkSalmon },
-    .{ "darkseagreen", DarkSeaGreen },
-    .{ "darkslateblue", DarkSlateBlue },
-    .{ "darkslategray", DarkSlateGray },
-    .{ "darkturquoise", DarkTurquoise },
-    .{ "darkviolet", DarkViolet },
-    .{ "deeppink", DeepPink },
-    .{ "deepskyblue", DeepSkyBlue },
-    .{ "dimgray", DimGray },
-    .{ "dodgerblue", DodgerBlue },
-    .{ "firebrick", Firebrick },
-    .{ "floralwhite", FloralWhite },
-    .{ "forestgreen", ForestGreen },
-    .{ "fuchsia", Fuchsia },
-    .{ "gainsboro", Gainsboro },
-    .{ "ghostwhite", GhostWhite },
-    .{ "gold", Gold },
-    .{ "goldenrod", Goldenrod },
-    .{ "gray", Gray },
-    .{ "green", Green },
-    .{ "greenyellow", GreenYellow },
-    .{ "honeydew", Honeydew },
-    .{ "hotpink", HotPink },
-    .{ "indianred", IndianRed },
-    .{ "indigo", Indigo },
-    .{ "ivory", Ivory },
-    .{ "khaki", Khaki },
-    .{ "lavender", Lavender },
-    .{ "lavenderblush", LavenderBlush },
-    .{ "lawngreen", LawnGreen },
-    .{ "lemonchiffon", LemonChiffon },
-    .{ "lightblue", LightBlue },
-    .{ "lightcoral", LightCoral },
-    .{ "lightcyan", LightCyan },
-    .{ "lightgoldenrodyellow", LightGoldenrodYellow },
-    .{ "lightgray", LightGray },
-    .{ "lightgreen", LightGreen },
-    .{ "lightpink", LightPink },
-    .{ "lightsalmon", LightSalmon },
-    .{ "lightseagreen", LightSeaGreen },
-    .{ "lightskyblue", LightSkyBlue },
-    .{ "lightslategray", LightSlateGray },
-    .{ "lightsteelblue", LightSteelBlue },
-    .{ "lightyellow", LightYellow },
-    .{ "lime", Lime },
-    .{ "limegreen", LimeGreen },
-    .{ "linen", Linen },
-    .{ "magenta", Magenta },
-    .{ "maroon", Maroon },
-    .{ "mediumaquamarine", MediumAquamarine },
-    .{ "mediumblue", MediumBlue },
-    .{ "mediumorchid", MediumOrchid },
-    .{ "mediumpurple", MediumPurple },
-    .{ "mediumseagreen", MediumSeaGreen },
-    .{ "mediumslateblue", MediumSlateBlue },
-    .{ "mediumspringgreen", MediumSpringGreen },
-    .{ "mediumturquoise", MediumTurquoise },
-    .{ "mediumvioletred", MediumVioletRed },
-    .{ "midnightblue", MidnightBlue },
-    .{ "mintcream", MintCream },
-    .{ "mistyrose", MistyRose },
-    .{ "moccasin", Moccasin },
-    .{ "navajowhite", NavajoWhite },
-    .{ "navy", Navy },
-    .{ "oldlace", OldLace },
-    .{ "olive", Olive },
-    .{ "olivedrab", OliveDrab },
-    .{ "orange", Orange },
-    .{ "orangered", OrangeRed },
-    .{ "orchid", Orchid },
-    .{ "palegoldenrod", PaleGoldenrod },
-    .{ "palegreen", PaleGreen },
-    .{ "paleturquoise", PaleTurquoise },
-    .{ "palevioletred", PaleVioletRed },
-    .{ "papayawhip", PapayaWhip },
-    .{ "peachpuff", PeachPuff },
-    .{ "peru", Peru },
-    .{ "pink", Pink },
-    .{ "plum", Plum },
-    .{ "powderblue", PowderBlue },
-    .{ "purple", Purple },
-    .{ "red", Red },
-    .{ "rosybrown", RosyBrown },
-    .{ "royalblue", RoyalBlue },
-    .{ "saddlebrown", SaddleBrown },
-    .{ "salmon", Salmon },
-    .{ "sandybrown", SandyBrown },
-    .{ "seagreen", SeaGreen },
-    .{ "seashell", SeaShell },
-    .{ "sienna", Sienna },
-    .{ "silver", Silver },
-    .{ "skyblue", SkyBlue },
-    .{ "slateblue", SlateBlue },
-    .{ "slategray", SlateGray },
-    .{ "snow", Snow },
-    .{ "springgreen", SpringGreen },
-    .{ "steelblue", SteelBlue },
-    .{ "tan", Tan },
-    .{ "teal", Teal },
-    .{ "thistle", Thistle },
-    .{ "tomato", Tomato },
-    .{ "turquoise", Turquoise },
-    .{ "violet", Violet },
-    .{ "wheat", Wheat },
-    .{ "white", White },
-    .{ "whitesmoke", WhiteSmoke },
-    .{ "yellow", Yellow },
-    .{ "yellowgreen", YellowGreen },
-});
+        //if (color <= AnsiColor.Silver) {
+        //    // 3-bit color
+        //    var buf: [10]u8 = undefined;
+        //    return std.fmt.bufPrint(&buf, "\x1b[{}m", .{30 + @as(u8, color)}) catch unreachable;
+        //}
+
+        //if (color <= AnsiColor.White) {
+        //    // 4-bit color
+        //    var buf: [10]u8 = undefined;
+        //    return std.fmt.bufPrint(&buf, "\x1b[{}m", .{82 + @as(u8, color)}) catch unreachable;
+        //}
+
+        // 8-bit color
+        //var buf: [16]u8 = undefined;
+        //return std.fmt.bufPrint(&buf, "\x1b[38;5;{}m", .{@as(u8, color)}) catch unreachable;
+        return " ";
+    }
+};
