@@ -469,3 +469,17 @@ test "plot init logic" {
 // { 1e0, 2.775e0, 4.1e0, 4.85e0, 2.3e0 }
 // { 4e0, 2.95e0, 4.05e0, NaN, NaN }
 // { 6e0, 7.75e0, 4.5e0, NaN, NaN }
+
+test "plot" {
+    var data: []const []const f64 = &[_][]const f64{
+        &[_]f64{ 1, 1, 1, 1, 1 },
+    };
+    var config = .{
+        .width = 15,
+        .height = 4,
+        .precision = 2,
+        .caption = "Test caption",
+    };
+    const graph = try PlotMany(data[0..], &config);
+    std.debug.print("\n\n{s}\n", .{graph});
+}
