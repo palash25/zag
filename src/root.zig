@@ -1,5 +1,4 @@
 // TODO
-// - Add caption
 // - Add legend
 // - Write basic unit tests
 // - Add CI
@@ -28,8 +27,8 @@ pub const Config = struct {
     caption_color: AnsiColor = AnsiColor.Default,
     axis_color: AnsiColor = AnsiColor.Default,
     label_color: AnsiColor = AnsiColor.Default,
-    //series_colors: []AnsiColor,
-    //series_legends: [][]const u8,
+    series_colors: ?[]AnsiColor = null,
+    series_legends: ?[][]const u8 = null,
 
     fn setHeight(self: *Config, height: usize) void {
         self.height = height;
