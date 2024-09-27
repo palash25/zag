@@ -6,6 +6,8 @@
 // - Fix Plot wrapper
 // - CLI
 // - Fix color toString() method
+// - Error handling
+// - Arena alloator
 
 const std = @import("std");
 const print = std.debug.print;
@@ -21,9 +23,9 @@ pub const Config = struct {
     lower_bound: ?*f64 = null,
     upper_bound: ?*f64 = null,
     offset: usize = 3,
-    //caption: []const u8,
+    caption: ?[]const u8 = null,
     precision: u32,
-    //caption_color: AnsiColor = AnsiColor.Default,
+    caption_color: AnsiColor = AnsiColor.Default,
     axis_color: AnsiColor = AnsiColor.Default,
     label_color: AnsiColor = AnsiColor.Default,
     //series_colors: []AnsiColor,
@@ -255,12 +257,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
                 break;
             }
         }
-        //for ((width - 1)..0) |idx| {
-        //    if (std.mem.eql(u8, horizontal[idx].text, " ")) {
-        //        last_char_idx = idx;
-        //        break;
-        //    }
-        //}
 
         var c = AnsiColor.Default;
         for (0..(last_char_idx + 1)) |idx| {
@@ -276,6 +272,16 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     }
 
     // TODO: Caption, legend
+    if (config.caption) |caption| {
+        try lines.append('\n');
+        try lines.appendNTimes(' ', config.offset);
+
+        if (caption.len < len_max) try lines.appendNTimes(' ', ((len_max - caption.len) / 2));
+        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(config.caption_color.toString());
+
+        try lines.appendSlice(caption);
+        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(AnsiColor.Default.toString());
+    }
     return lines.toOwnedSlice();
 }
 
@@ -451,6 +457,7 @@ test "plot init logic" {
         .width = 15,
         .height = 4,
         .precision = 2,
+        .caption = "Test caption",
     };
     const graph = try PlotMany(data[0..], &config);
     std.debug.print("\n\n{s}\n", .{graph});
