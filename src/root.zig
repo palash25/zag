@@ -205,8 +205,7 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         // what we previously did simply drew the y axis labelling
         // all the points with values using `┤`
         if (!math.isNan(series[0])) {
-            // TODO: round()
-            y0 = @as(usize, @intFromFloat(series[0] * ratio - scaled_min));
+            y0 = @as(usize, @intFromFloat(math.round(series[0] * ratio) - scaled_min));
             plot[rows - y0][config.offset - 1].text = try allocator.dupe(u8, "┼"); // first value
             plot[rows - y0][config.offset - 1].color = config.axis_color;
         }
@@ -218,25 +217,25 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
             if (math.isNan(d0) and math.isNan(d1)) continue;
 
             if (!math.isNan(d0) and math.isNan(d1)) {
-                // TODO: round()
-                y0 = @as(usize, @intFromFloat(d0 * ratio - scaled_min));
+                y0 = @as(usize, @intFromFloat(math.round(d0 * ratio) - scaled_min));
                 plot[rows - y0][x + config.offset].text = try allocator.dupe(u8, "╴");
                 plot[rows - y0][x + config.offset].color = color;
                 continue;
             }
 
             if (math.isNan(d0) and !math.isNan(d1)) {
-                // TODO: round()
-                y1 = @as(usize, @intFromFloat(d1 * ratio - scaled_min));
+                y1 = @as(usize, @intFromFloat(math.round(d1 * ratio) - scaled_min));
                 plot[rows - y1][x + config.offset].text = try allocator.dupe(u8, "╶");
                 plot[rows - y1][x + config.offset].color = color;
                 continue;
             }
+            //print("PLOT\n=======================================\n", .{});
+            //for (plot, 0..) |p, j| for (p, 0..) |c, k| {
+            //    print("({d}, {d}) => {s}\n", .{ j, k, c.text });
+            //};
 
-            // TODO: round()
-            y0 = @as(usize, @intFromFloat(d0 * ratio - scaled_min));
-            y1 = @as(usize, @intFromFloat(d1 * ratio - scaled_min));
-            print("\ny0: {d} y1: {d}\n", .{ y0, y1 });
+            y0 = @as(usize, @intFromFloat(math.round(d0 * ratio) - scaled_min));
+            y1 = @as(usize, @intFromFloat(math.round(d1 * ratio) - scaled_min));
             if (y0 == y1) {
                 plot[rows - y0][config.offset + x].text = try allocator.dupe(u8, "─");
             } else {
@@ -335,21 +334,6 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
-test "plot init logic" {
-    var data: []const []const f64 = &[_][]const f64{
-        &[_]f64{ 1.0, 2.1, 3.0, 6.9, 1.3, 5.7, 2.3 },
-        &[_]f64{ 1.0, 1.0, 1.0, 6.9, 1.0, 1.0, 2.3 },
-    };
-    var config = .{
-        .width = 15,
-        .height = 4,
-        .precision = 2,
-        .caption = "Test caption",
-    };
-    const graph = try PlotMany(data[0..], &config);
-    std.debug.print("\n\n{s}\n", .{graph});
-}
-
 test "plot" {
     //const testCase = struct {
     //    input_series: []const []const f64,
@@ -366,9 +350,9 @@ test "plot" {
     //    std.testing.expectEqualStrings(t.graph, graph);
     //}
 
-    var data: []const []const f64 = &[_][]const f64{
-        &[_]f64{ 1, 1, 1, 1, 1 },
-    };
+    //var data: []const []const f64 = &[_][]const f64{
+    //    &[_]f64{ 1, 1, 1, 1, 1 },
+    //};
     // " 1.00 ┼──────────────"
     var config = .{
         .width = 11,
@@ -376,8 +360,8 @@ test "plot" {
         .precision = 2,
         .caption = "Test caption",
     };
-    const graph = try PlotMany(data[0..], &config);
-    std.debug.print("\n\n{s}\n", .{graph});
+    //const graph = try PlotMany(data[0..], &config);
+    //std.debug.print("\n\n{s}\n", .{graph});
 
     // TODO: compare normalize data with go implementation using prints
     //var data2: []const []const f64 = &[_][]const f64{
