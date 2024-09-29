@@ -229,10 +229,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
                 plot[rows - y1][x + config.offset].color = color;
                 continue;
             }
-            //print("PLOT\n=======================================\n", .{});
-            //for (plot, 0..) |p, j| for (p, 0..) |c, k| {
-            //    print("({d}, {d}) => {s}\n", .{ j, k, c.text });
-            //};
 
             y0 = @as(usize, @intFromFloat(math.round(d0 * ratio) - scaled_min));
             y1 = @as(usize, @intFromFloat(math.round(d1 * ratio) - scaled_min));
@@ -301,6 +297,10 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         try lines.appendSlice(caption);
         if (config.caption_color != AnsiColor.Default) try lines.appendSlice(AnsiColor.Default.toString());
     }
+    print("PLOT\n=======================================\n", .{});
+    for (plot, 0..) |p, j| for (p, 0..) |c, k| {
+        print("({d}, {d}) => {s}  {s}\n", .{ j, k, c.text, c.color.toString() });
+    };
     return lines.toOwnedSlice();
 }
 
@@ -334,43 +334,62 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
+//test "display" {
+//    var config = .{
+//        .width = 0,
+//        .height = 13,
+//        .precision = 2,
+//        .caption = "Test caption",
+//    };
+//    var data2: []const []const f64 = &[_][]const f64{
+//        &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 },
+//    };
+//    //const config2 = .{};
+//    const graph2 = try PlotMany(data2[0..], &config);
+//    std.debug.print("\n\n{s}\n", .{graph2});
+//}
+
+// Drawing characters and their hex
+// ─  \xe2\x94\x80
+// ┼  \xe2\x94\xbc
+// ╰  \xe2\x95\xb0
+// ╮  \xe2\x95\xae
+// space \x20
+// \x0A for newline (LF)
+// \x0D for carriage return (CR)
+// \x09 for tab
+
 test "plot" {
-    //const testCase = struct {
-    //    input_series: []const []const f64,
-    //    input_config: *const Config,
-    //    graph: []u8,
-    //};
-    //const tc: []testCase = [_]testCase{
-    //    .{ .input_series = &[_][]const f64{&[_]f64{ 1, 1, 1, 1, 1 }}, .input_config = &.{ .width = 15, .height = 4, .precision = 2 }, .graph = " 1.00 ┼──────────────" },
-    //    .{ .input_series = &[_][]const f64{&[_]f64{ 0, 0, 0, 0, 0 }}, .input_config = &.{ .width = 5, .height = 4, .precision = 2 }, .graph = " 0.00 ┼────" },
-    //};
-    //for (tc) |t| {
-    //    const graph = try PlotMany(t.input_series[0..], &t.input_config);
-    //    std.debug.print("\n\n{s}\n", .{graph});
-    //    std.testing.expectEqualStrings(t.graph, graph);
-    //}
-
-    //var data: []const []const f64 = &[_][]const f64{
-    //    &[_]f64{ 1, 1, 1, 1, 1 },
-    //};
-    // " 1.00 ┼──────────────"
-    var config = .{
-        .width = 11,
-        .height = 4,
-        .precision = 2,
-        .caption = "Test caption",
+    const TestCase = struct {
+        input_series: []const []const f64,
+        input_config: Config,
+        expected_graph: []const u8,
     };
-    //const graph = try PlotMany(data[0..], &config);
-    //std.debug.print("\n\n{s}\n", .{graph});
 
-    // TODO: compare normalize data with go implementation using prints
-    //var data2: []const []const f64 = &[_][]const f64{
-    //    &[_]f64{ -0.000018527, -0.021, -0.00123, 0.00000021312, -0.0434321234, -0.032413241234, 0.0000234234 },
-    //};
-    var data2: []const []const f64 = &[_][]const f64{
-        &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 },
+    const test_cases = [_]TestCase{
+        .{
+            .input_series = &[_][]const f64{&[_]f64{ 1, 1, 1, 1, 1 }},
+            .input_config = .{ .width = 15, .height = 4, .precision = 2 },
+            .expected_graph = " 1.00 ┼──────────────\x20",
+        },
+        .{
+            .input_series = &[_][]const f64{&[_]f64{ 0, 0, 0, 0, 0 }},
+            .input_config = .{ .width = 5, .height = 4, .precision = 2 },
+            .expected_graph = " 0.00 ┼────\x20",
+        },
+        .{
+            .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }},
+            .input_config = .{ .width = 0, .height = 13, .precision = 2 },
+            .expected_graph = @embedFile("testdata/graph1"),
+        },
+        // Add more test cases
     };
-    //const config2 = .{};
-    const graph2 = try PlotMany(data2[0..], &config);
-    std.debug.print("\n\n{s}\n", .{graph2});
+
+    for (test_cases) |tc| {
+        var config = tc.input_config;
+        const graph = try PlotMany(tc.input_series, &config);
+
+        std.debug.print("\n\n{s}\n", .{graph});
+        try std.testing.expectEqualStrings(tc.expected_graph, graph);
+    }
 }
