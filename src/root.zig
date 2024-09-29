@@ -173,8 +173,22 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         if (config.offset > label.len) h = config.offset - label.len;
         //const h = @max((config.offset - label.len), 0);
 
+        print("(w, h) => ({d} {d})\n", .{ w, h });
+
+        // Set the y axis in the 2D matrix with label numbers in the column
+        // preceeding y axis marks `┤`. For example,
+        // ┌─────┬───┬──┬──┐
+        // │"5.0"│"┤"│  │  │
+        // └─────┴───┴──┴──┘
+        // ┌─────┬───┬──┬──┐
+        // │"2.5"│"┤"│  │  │
+        // └─────┴───┴──┴──┘
+        // ┌─────┬───┬──┬──┐
+        // │"0.0"│"┤"│  │  │
+        // └─────┴───┴──┴──┘
+        // Note: the actual in-memory representation would contain cell type
+        // with both fields but this diagram shows only strings for simplicity
         plot[w][h].text = try allocator.dupe(u8, label);
-        //print("(w, h) => ({}, {}), Label: {s}, plot[{d}][{d}].text: {s}\n", .{ w, h, label, w, h, plot[w][h].text });
         plot[w][h].color = config.label_color;
         plot[w][config.offset - 1].text = try allocator.dupe(u8, "┤");
         plot[w][config.offset - 1].color = config.axis_color;
