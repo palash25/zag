@@ -7,6 +7,7 @@
 // - Fix color toString() method
 // - Error handling
 // - Arena alloator
+// - Fix configuration related segfaults
 
 const std = @import("std");
 const print = std.debug.print;
@@ -16,18 +17,25 @@ const ArrayList = std.ArrayList;
 const AnsiColor = @import("color.zig").AnsiColor;
 
 pub const Config = struct {
-    // should height and width be optionals?
-    width: usize,
-    height: usize,
+    width: usize = 0,
+    height: usize = 0,
+    // LowerBound sets the graph's minimum value for the vertical axis. It will be ignored
+    // if the series contains a lower value.
     lower_bound: ?*f64 = null,
+    // UpperBound sets the graph's maximum value for the vertical axis. It will be ignored
+    // if the series contains a bigger value.
     upper_bound: ?*f64 = null,
     offset: usize = 3,
     caption: ?[]const u8 = null,
-    precision: u32,
+    precision: u32 = 2,
     caption_color: AnsiColor = AnsiColor.Default,
+    // AxisColor sets the axis color.
     axis_color: AnsiColor = AnsiColor.Default,
+    // LabelColor sets the axis label color.
     label_color: AnsiColor = AnsiColor.Default,
+    // SeriesColors sets the series colors.
     series_colors: ?[]AnsiColor = null,
+    // SeriesLegends sets the legend text for the corresponding series.
     series_legends: ?[][]const u8 = null,
 
     fn setHeight(self: *Config, height: usize) void {
@@ -82,30 +90,31 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     if (config.height <= 0) {
         // can this cast be removed?
         if (@as(u64, @intFromFloat(interval)) <= 0) {
+            print("INTERVAL {d:.2} cfg.height: {d}  max {d}  min {d}\n", .{ interval, config.height, max, min });
             const power_of_10 = std.math.pow(u64, 10, @as(u64, @intFromFloat(@ceil((-std.math.log10(interval))))));
             config.setHeight(@intFromFloat(interval * @as(f64, @floatFromInt(power_of_10))));
         } else {
-            config.height = @intFromFloat(interval);
+            print("INTERVAL {d:.2}", .{interval});
+            config.setHeight(@intFromFloat(interval));
         }
     }
 
-    // TODO: optional???
     if (config.offset <= 0) config.offset = 3;
 
     var ratio: f64 = 1.0;
     if (interval != 0) ratio = @as(f64, @floatFromInt(config.height)) / interval;
 
-    // TODO: remove
-    print("{d}", .{ratio});
+    //rows := int(math.Abs(float64(intmax2 - intmin2)))
 
     // used later in data plotting step
-    const scaled_min = min * ratio;
-    const scaled_max = max * ratio;
-    const intmin: u64 = @intFromFloat(scaled_min);
-    const intmax: u64 = @intFromFloat(scaled_max);
-
-    const rows = intmax - intmin;
+    const scaled_min = math.round(min * ratio);
+    const scaled_max = math.round(max * ratio);
+    print("\nsmin {d} smax {d}\n", .{ scaled_min, scaled_max });
+    const intmin: i64 = @intFromFloat(scaled_min);
+    const intmax: i64 = @intFromFloat(scaled_max);
+    const rows = @as(u64, @abs(intmax - intmin));
     const width = len_max + config.offset; // used in join cols step
+    print("ratio {d} intmin {d} intmax {d} rows {d} width {d}\n", .{ ratio, intmin, intmax, rows, width });
 
     const plot = try allocator.alloc([]cell, rows + 1);
     for (plot) |*row| {
@@ -142,21 +151,24 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     const max_num_length = (try std.fmt.bufPrint(&maxbuf, "{[0]d:.[1]}", .{ max, precision })).len;
     const min_num_length = (try std.fmt.bufPrint(&minbuf, "{[0]d:.[1]}", .{ min, precision })).len;
     const max_width = @max(max_num_length, min_num_length);
-    print("{d}\n", .{max_width});
+    print("MXW {d}\n", .{max_width});
 
-    for (intmin..intmax + 1) |y| {
+    var i = intmin;
+    while (i < intmax + 1) : (i += 1) {
         var magnitude: f64 = undefined;
         if (rows > 0) {
-            magnitude = max - (@as(f64, @floatFromInt(y - intmin)) * interval / @as(f64, @floatFromInt(rows)));
+            magnitude = max - (@as(f64, @floatFromInt(i - intmin)) * interval / @as(f64, @floatFromInt(rows)));
         } else {
             // QUES: this is probably the case where the graph is just one point
-            magnitude = @floatFromInt(y);
+            magnitude = @floatFromInt(i);
         }
 
         var buf: [10]u8 = undefined;
         const label = try std.fmt.bufPrint(&buf, "{[2]d:[0].[1]}", .{ max_width + 1, precision, magnitude });
         // (w, h) are y axis co-ordinates
-        const w = y - intmin;
+        const w = @as(usize, @intCast(i - intmin));
+
+        // h := int(math.Max(float64(config.Offset)-float64(len(label)), 0))
         var h: usize = 0;
         if (config.offset > label.len) h = config.offset - label.len;
         //const h = @max((config.offset - label.len), 0);
@@ -167,10 +179,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         plot[w][config.offset - 1].text = try allocator.dupe(u8, "┤");
         plot[w][config.offset - 1].color = config.axis_color;
     }
-
-    // TODO: remove
-    for (plot) |p|
-        for (p) |c| if (!std.mem.eql(u8, c.text, " ")) print("AFTER LOOP {s}\n", .{c.text});
 
     for (padded_data) |series| {
         const color = AnsiColor.Default;
@@ -214,7 +222,7 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
             // TODO: round()
             y0 = @as(usize, @intFromFloat(d0 * ratio - scaled_min));
             y1 = @as(usize, @intFromFloat(d1 * ratio - scaled_min));
-
+            print("\ny0: {d} y1: {d}\n", .{ y0, y1 });
             if (y0 == y1) {
                 plot[rows - y0][config.offset + x].text = try allocator.dupe(u8, "─");
             } else {
@@ -270,7 +278,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         if (c != AnsiColor.Default) try lines.appendSlice(AnsiColor.Default.toString());
     }
 
-    // TODO: Caption, legend
     if (config.caption) |caption| {
         try lines.append('\n');
         try lines.appendNTimes(' ', config.offset);
@@ -284,7 +291,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     return lines.toOwnedSlice();
 }
 
-// TODO: can this be a closure or something?
 fn linearInterpolate(before: f64, after: f64, atPoint: f64) f64 {
     return before + (after - before) * atPoint;
 }
@@ -315,142 +321,10 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
-test "interpolate" {
-    const data = [_][]const f64{
-        &[_]f64{ 1.0, 2.1, 3.0, 6.9, 1.3, 5.7, 2.3 },
-        &[_]f64{ 4.0, 5.5, 2.1, 3.0, 5.1 },
-        &[_]f64{ 6.0, 7.0, 8.0, 9.0 },
-    };
-
-    const allocator = std.heap.page_allocator;
-
-    var len_max: usize = 0;
-    const width: usize = 15;
-    for (data) |series| len_max = @max(len_max, series.len);
-
-    // allocate and initialize 2D array by copying input data
-    var padded_data = try allocator.alloc([]f64, data.len);
-    for (padded_data) |*row| row.* = try allocator.alloc(f64, len_max);
-    for (data, 0..) |series, i| {
-        std.mem.copyForwards(f64, padded_data[i], series);
-    }
-    //std.debug.print("INITIAL ARRAY: \n{any}\n", .{padded_data});
-
-    if (width > 0) {
-        for (padded_data, 0..) |*series, i| {
-            for (series.len..len_max) |j| series.*[j] = math.nan(f64);
-            padded_data[i] = try interpolateData(allocator, series.*, width);
-        }
-    }
-
-    std.debug.print("FINAL ARRAY: \n{any}\n", .{padded_data});
-}
-
-test "formatting" {
-    const max = 10.0;
-    const min = 4.1;
-    var log_max: f64 = math.log10(@max(max, min));
-    if (min == @as(f64, @floatFromInt(0)) and max == @as(f64, @floatFromInt(0))) {
-        log_max = @floatFromInt(-1);
-    }
-    //std.debug.print("LOG_MAX: {any}\n", .{log_max});
-
-    var precision: u64 = 2;
-    if (log_max < 0) {
-        // negative log
-        if (try std.math.mod(f64, log_max, 1) != 0) {
-            // non-zero digits after decimal
-            precision += @intFromFloat(@abs(log_max));
-        } else {
-            precision += @intFromFloat(@abs(log_max) - 1.0);
-        }
-    } else if (log_max > 2) {
-        precision = 0;
-    }
-
-    //std.debug.print("PRECISION: {any}\n", .{precision});
-
-    // const max = 10.0;
-    // const min = 4.1;
-    var maxbuf: [10]u8 = undefined;
-    var minbuf: [10]u8 = undefined;
-    const max_str = try std.fmt.bufPrint(&maxbuf, "{[0]d:.[1]}", .{ max, precision });
-    const min_str = try std.fmt.bufPrint(&minbuf, "{[0]d:.[1]}", .{ min, precision });
-    //print("{s} {d} <=> {s} {d}\n", .{ max_str, max_str.len, min_str, min_str.len });
-    const max_num_length = max_str.len;
-    const min_num_length = min_str.len;
-    const max_width = @max(max_num_length, min_num_length);
-    //print("MW {d}\n", .{max_width});
-    var buf: [10]u8 = undefined;
-    const magnitude: f64 = 32.321;
-    const label = try std.fmt.bufPrint(&buf, "{[2]d:[0].[1]}", .{ max_width + 1, precision, magnitude });
-    print("LABEL: {s}\n", .{label});
-}
-
 test "plot init logic" {
-    var arena = std.heap.ArenaAllocator.init(std.heap.page_allocator);
-    defer arena.deinit();
-    const a = arena.allocator();
-
-    var result = std.ArrayList(u8).init(a);
-    defer result.deinit();
-
-    //const cell = struct {
-    //    text: []u8,
-    //    color: AnsiColor,
-    //};
-    const rows = 3;
-    const w = 4;
-    const plot = try a.alloc([]cell, rows + 1);
-    for (plot) |*row| {
-        const line = try a.alloc(cell, w);
-        for (line) |*l| {
-            l.*.text = try a.dupe(u8, " ");
-            l.*.color = AnsiColor.Default;
-        }
-        row.* = line;
-    }
-
-    const intmin = 1;
-    const intmax = 4;
-    const max = 10;
-    for (intmin..intmax + 1) |y| {
-        var magnitude: f64 = undefined;
-        if (rows > 0) {
-            magnitude = max - (@as(f64, @floatFromInt(y - intmin)) * 3 / @as(f64, @floatFromInt(rows)));
-        } else {
-            // QUES: this is probably the case where the graph is just one point
-            magnitude = @floatFromInt(y);
-        }
-
-        var buf: [10]u8 = undefined;
-        const label = try std.fmt.bufPrint(&buf, "{[2]d:[0].[1]}", .{ 3 + 1, 2, magnitude });
-        print("LABEL: {s}\n", .{label});
-        // (w, h) are y axis co-ordinates
-        const x = y - intmin;
-        const h = @max(2 - @as(i32, @intCast(label.len)), 0);
-        // TODO: remove
-        print("{d} {d}\n", .{ x, h });
-
-        plot[x][h].text = label;
-        plot[x][h].color = AnsiColor.Default;
-        plot[x][2 - 1].text = try a.dupe(u8, "┤");
-        plot[x][2 - 1].color = AnsiColor.DimGray;
-    }
-
-    //const writer = result.writer();
-    //for (plot) |row| {
-    //    try writer.print("[ ", .{});
-    //    for (row) |c| {
-    //        try writer.print("{{text: {s}, color: {}}}, ", .{ c.text, c.color });
-    //    }
-    //    try writer.print("]\n", .{});
-    //}
-
-    std.debug.print("{s}\n", .{result.items});
-
     var data: []const []const f64 = &[_][]const f64{
         &[_]f64{ 1.0, 2.1, 3.0, 6.9, 1.3, 5.7, 2.3 },
+        &[_]f64{ 1.0, 1.0, 1.0, 6.9, 1.0, 1.0, 2.3 },
     };
     var config = .{
         .width = 15,
@@ -462,24 +336,43 @@ test "plot init logic" {
     std.debug.print("\n\n{s}\n", .{graph});
 }
 
-// { 1e0, 2.1e0, 3e0, 6.9e0, 1.3e0, 5.7e0, 2.3e0 }
-// { 4e0, 5.5e0, 2.1e0, 3e0, 5.1e0, NaN, NaN }
-// { 6e0, 7e0, 8e0, 9e0, NaN, NaN, NaN }
-
-// { 1e0, 2.775e0, 4.1e0, 4.85e0, 2.3e0 }
-// { 4e0, 2.95e0, 4.05e0, NaN, NaN }
-// { 6e0, 7.75e0, 4.5e0, NaN, NaN }
-
 test "plot" {
+    //const testCase = struct {
+    //    input_series: []const []const f64,
+    //    input_config: *const Config,
+    //    graph: []u8,
+    //};
+    //const tc: []testCase = [_]testCase{
+    //    .{ .input_series = &[_][]const f64{&[_]f64{ 1, 1, 1, 1, 1 }}, .input_config = &.{ .width = 15, .height = 4, .precision = 2 }, .graph = " 1.00 ┼──────────────" },
+    //    .{ .input_series = &[_][]const f64{&[_]f64{ 0, 0, 0, 0, 0 }}, .input_config = &.{ .width = 5, .height = 4, .precision = 2 }, .graph = " 0.00 ┼────" },
+    //};
+    //for (tc) |t| {
+    //    const graph = try PlotMany(t.input_series[0..], &t.input_config);
+    //    std.debug.print("\n\n{s}\n", .{graph});
+    //    std.testing.expectEqualStrings(t.graph, graph);
+    //}
+
     var data: []const []const f64 = &[_][]const f64{
         &[_]f64{ 1, 1, 1, 1, 1 },
     };
+    // " 1.00 ┼──────────────"
     var config = .{
-        .width = 15,
+        .width = 11,
         .height = 4,
         .precision = 2,
         .caption = "Test caption",
     };
     const graph = try PlotMany(data[0..], &config);
     std.debug.print("\n\n{s}\n", .{graph});
+
+    // TODO: compare normalize data with go implementation using prints
+    //var data2: []const []const f64 = &[_][]const f64{
+    //    &[_]f64{ -0.000018527, -0.021, -0.00123, 0.00000021312, -0.0434321234, -0.032413241234, 0.0000234234 },
+    //};
+    var data2: []const []const f64 = &[_][]const f64{
+        &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 },
+    };
+    //const config2 = .{};
+    const graph2 = try PlotMany(data2[0..], &config);
+    std.debug.print("\n\n{s}\n", .{graph2});
 }
