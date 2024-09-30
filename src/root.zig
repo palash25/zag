@@ -359,15 +359,21 @@ test "plot" {
     const test_cases = [_]TestCase{
         .{
             .input_series = &[_][]const f64{&[_]f64{ 1, 1, 1, 1, 1 }},
-            .input_config = .{ .width = 15, .height = 4, .precision = 2 },
+            .input_config = .{
+                .width = 15,
+                .height = 4,
+            },
             .expected_graph = " 1.00 ┼──────────────\x20",
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{ 0, 0, 0, 0, 0 }},
-            .input_config = .{ .width = 5, .height = 4, .precision = 2 },
+            .input_config = .{ .width = 5, .height = 4 },
             .expected_graph = " 0.00 ┼────\x20",
         },
-        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }}, .input_config = .{ .width = 0, .height = 13, .precision = 2 }, .expected_graph = 
+        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }}, .input_config = .{
+            .width = 0,
+            .height = 13,
+        }, .expected_graph = 
         \\ 11.00 ┤      ╭╮   
         \\ 10.00 ┤      ││   
         \\  9.00 ┤      ││   
@@ -383,7 +389,11 @@ test "plot" {
         \\ -1.00 ┤   ││      
         \\ -2.00 ┤   ╰╯      
         },
-        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 4, 5, 6, 9, 4, 0, 6, 1, 5, 3, 6, 2 }}, .input_config = .{ .width = 0, .height = 13, .precision = 2, .caption = "Plot with zag" }, .expected_graph = 
+        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 4, 5, 6, 9, 4, 0, 6, 1, 5, 3, 6, 2 }}, .input_config = .{
+            .width = 0,
+            .height = 13,
+            .caption = "Plot with zag",
+        }, .expected_graph = 
         \\ 11.00 ┤      ╭╮              
         \\ 10.00 ┤      ││              
         \\  9.00 ┤      ││    ╭╮        
@@ -402,7 +412,7 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{ 0.2, 0.1, 0.2, 2, -0.9, 0.7, 0.91, 0.3, 0.7, 0.4, 0.5 }},
-            .input_config = .{ .width = 0, .height = 2, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 2 },
             .expected_graph =
             \\  2.00 ┤  ╭╮ ╭╮    
             \\  0.55 ┼──╯│╭╯╰─── 
@@ -411,7 +421,7 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }},
-            .input_config = .{ .width = 0, .height = 4, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 4 },
             .expected_graph =
             \\ 11.00 ┤      ╭╮   
             \\  7.75 ┤    ╭─╯│╭╮ 
@@ -422,7 +432,7 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{ 0.453, 0.141, 0.951, 0.251, 0.223, 0.581, 0.771, 0.191, 0.393, 0.617, 0.478 }},
-            .input_config = .{ .width = 0, .height = 8, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 8 },
             .expected_graph =
             \\ 0.95 ┤ ╭╮        
             \\ 0.85 ┤ ││  ╭╮    
@@ -437,7 +447,7 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{ 0.01, 0.004, 0.003, 0.0042, 0.0083, 0.0033, 0.0079 }},
-            .input_config = .{ .width = 0, .height = 7, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 7 },
             .expected_graph =
             \\ 0.010 ┼╮      
             \\ 0.009 ┤│      
@@ -452,7 +462,7 @@ test "plot" {
         .{
             .input_series = &[_][]const f64{&[_]f64{ 192, 431, 112, 449, -122, 375, 782, 123, 911, 1711, 172 }},
             // height was provided
-            .input_config = .{ .width = 0, .height = 10, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 10 },
             .expected_graph =
             \\ 1711 ┤        ╭╮ 
             \\ 1528 ┤        ││ 
@@ -468,11 +478,20 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 0.3189989805, 0.149949026, 0.30142492354, 0.195129182935, 0.3142492354, 0.1674974513, 0.3142492354, 0.1474974513, 0.3047974513 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                0.3189989805,
+                0.149949026,
+                0.30142492354,
+                0.195129182935,
+                0.3142492354,
+                0.1674974513,
+                0.3142492354,
+                0.1474974513,
+                0.3047974513,
+            }},
             .input_config = .{
                 .width = 30,
                 .height = 5,
-                .precision = 2,
                 .caption = "Plot with custom height and widht",
             },
             .expected_graph =
@@ -486,11 +505,18 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ -0.000018527, -0.021, -0.00123, 0.00000021312, -0.0434321234, -0.032413241234, 0.0000234234 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                -0.000018527,
+                -0.021,
+                -0.00123,
+                0.00000021312,
+                -0.0434321234,
+                -0.032413241234,
+                0.0000234234,
+            }},
             .input_config = .{
                 .width = 45,
                 .height = 5,
-                .precision = 2,
             },
             .expected_graph =
             \\  0.000023 ┼─╮           ╭────────╮                    ╭ 
@@ -569,7 +595,6 @@ test "plot" {
                 // negative width, height and offset
                 .width = 0,
                 .height = 0,
-                .precision = 2,
             },
             .expected_graph =
             \\ 60.61 ┤             ╭╮ ╭╮                                          
@@ -620,7 +645,7 @@ test "plot" {
                 &[_]f64{2},
             },
             // TODO: test with nil options
-            .input_config = .{ .width = 0, .height = 2, .precision = 2 },
+            .input_config = .{ .width = 0, .height = 2 },
             .expected_graph =
             \\ 2.00 ┼ 
             \\ 1.00 ┼ 
@@ -637,7 +662,6 @@ test "plot" {
             .input_config = .{
                 .width = 21,
                 .height = 7,
-                .precision = 2,
                 .caption = "interpolation test",
             },
             .expected_graph =
