@@ -333,21 +333,6 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
-//test "display" {
-//    var config = .{
-//        .width = 0,
-//        .height = 13,
-//        .precision = 2,
-//        .caption = "Test caption",
-//    };
-//    var data2: []const []const f64 = &[_][]const f64{
-//        &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 },
-//    };
-//    //const config2 = .{};
-//    const graph2 = try PlotMany(data2[0..], &config);
-//    std.debug.print("\n\n{s}\n", .{graph2});
-//}
-
 // Drawing characters and their hex
 // ─  \xe2\x94\x80
 // ┼  \xe2\x94\xbc
