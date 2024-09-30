@@ -377,19 +377,35 @@ test "plot" {
             .input_config = .{ .width = 5, .height = 4, .precision = 2 },
             .expected_graph = " 0.00 ┼────\x20",
         },
-        .{
-            .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }},
-            .input_config = .{ .width = 0, .height = 13, .precision = 2 },
-            .expected_graph = @embedFile("testdata/graph1"),
+        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }}, .input_config = .{ .width = 0, .height = 13, .precision = 2 }, .expected_graph = 
+        \\ 11.00 ┤      ╭╮   
+        \\ 10.00 ┤      ││   
+        \\  9.00 ┤      ││   
+        \\  8.00 ┤      ││   
+        \\  7.00 ┤     ╭╯│╭╮ 
+        \\  6.00 ┤     │ │││ 
+        \\  5.00 ┤    ╭╯ │││ 
+        \\  4.00 ┤    │  │││ 
+        \\  3.00 ┤    │  ╰╯│ 
+        \\  2.00 ┼╮ ╭╮│    │ 
+        \\  1.00 ┤╰─╯││    ╰ 
+        \\  0.00 ┤   ││      
+        \\ -1.00 ┤   ││      
+        \\ -2.00 ┤   ╰╯      
         },
         // Add more test cases
     };
 
     for (test_cases) |tc| {
         var config = tc.input_config;
-        const graph = try PlotMany(tc.input_series, &config);
+        const actual_graph = try PlotMany(tc.input_series, &config);
 
-        std.debug.print("\n\n{s}\n", .{graph});
-        try std.testing.expectEqualStrings(tc.expected_graph, graph);
+        const alloc = testing.allocator;
+        const expected_normalized = try std.mem.replaceOwned(u8, alloc, tc.expected_graph, "\r\n", "\n");
+        const graph_normalized = try std.mem.replaceOwned(u8, alloc, actual_graph, "\r\n", "\n");
+        defer alloc.free(expected_normalized);
+        defer alloc.free(graph_normalized);
+        std.debug.print("\n\n{s}\n", .{graph_normalized});
+        try std.testing.expectEqualStrings(expected_normalized, graph_normalized);
     }
 }
