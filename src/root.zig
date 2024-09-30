@@ -1,6 +1,5 @@
 // TODO
 // - Add legend
-// - Write basic unit tests
 // - Add CI
 // - Fix Plot wrapper
 // - CLI
