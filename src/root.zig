@@ -1,12 +1,12 @@
 // TODO
 // - Add legend
-// - Add CI
 // - Fix Plot wrapper
-// - CLI
+// - CLI (should process real time data)
 // - Fix color toString() method
 // - Error handling
 // - Arena alloator
 // - Fix configuration related segfaults
+// - Export as library, look at the build file
 
 const std = @import("std");
 const print = std.debug.print;
@@ -674,6 +674,25 @@ test "plot" {
             \\ 1.00 ┤ ╭───╮        ╰╮     
             \\ 0.00 ┼─╯   ╰─────────╰──── 
             \\    interpolation test
+            ,
+        },
+        .{
+            // TODO: when default height starts working then remove the height
+            // from config and in case of a calculated height coming to be 0
+            // default it to 1???
+            .input_series = &[_][]const f64{
+                &[_]f64{ 0.2, 0.3, 0.2 },
+            },
+            // TODO: test with nil height
+            .input_config = .{
+                .width = 0,
+                .height = 1,
+                .caption = "override 0 height",
+            },
+            .expected_graph =
+            \\ 0.30 ┤╭╮ 
+            \\ 0.20 ┼╯╰ 
+            \\   override 0 height
             ,
         },
     };
