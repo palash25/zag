@@ -103,8 +103,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     var ratio: f64 = 1.0;
     if (interval != 0) ratio = @as(f64, @floatFromInt(config.height)) / interval;
 
-    //rows := int(math.Abs(float64(intmax2 - intmin2)))
-
     // used later in data plotting step
     const scaled_min = math.round(min * ratio);
     const scaled_max = math.round(max * ratio);
@@ -381,7 +379,6 @@ test "plot" {
             4,  0, 6, 1, 5,  3, 6,
             2,
         }}, .input_config = .{
-            .width = 0,
             .height = 13,
             .caption = "Plot with zag",
         }, .expected_graph = 
@@ -406,7 +403,7 @@ test "plot" {
                 0.2,  0.1, 0.2, 2,   -0.9, 0.7,
                 0.91, 0.3, 0.7, 0.4, 0.5,
             }},
-            .input_config = .{ .width = 0, .height = 2 },
+            .input_config = .{ .height = 2 },
             .expected_graph =
             \\  2.00 ┤  ╭╮ ╭╮    
             \\  0.55 ┼──╯│╭╯╰─── 
@@ -418,7 +415,7 @@ test "plot" {
                 2,  1, 1, 2, -2, 5, 7,
                 11, 3, 7, 1,
             }},
-            .input_config = .{ .width = 0, .height = 4 },
+            .input_config = .{ .height = 4 },
             .expected_graph =
             \\ 11.00 ┤      ╭╮   
             \\  7.75 ┤    ╭─╯│╭╮ 
@@ -433,7 +430,7 @@ test "plot" {
                 0.223, 0.581, 0.771, 0.191,
                 0.393, 0.617, 0.478,
             }},
-            .input_config = .{ .width = 0, .height = 8 },
+            .input_config = .{ .height = 8 },
             .expected_graph =
             \\ 0.95 ┤ ╭╮        
             \\ 0.85 ┤ ││  ╭╮    
@@ -451,7 +448,7 @@ test "plot" {
                 0.01,   0.004,  0.003,  0.0042,
                 0.0083, 0.0033, 0.0079,
             }},
-            .input_config = .{ .width = 0, .height = 7 },
+            .input_config = .{ .height = 7 },
             .expected_graph =
             \\ 0.010 ┼╮      
             \\ 0.009 ┤│      
@@ -469,7 +466,7 @@ test "plot" {
                 782, 123, 911, 1711, 172,
             }},
             // height was provided
-            .input_config = .{ .width = 0, .height = 10 },
+            .input_config = .{ .height = 10 },
             .expected_graph =
             \\ 1711 ┤        ╭╮ 
             \\ 1528 ┤        ││ 
@@ -603,7 +600,7 @@ test "plot" {
                 &[_]f64{2},
             },
             // TODO: test with nil options
-            .input_config = .{ .width = 0, .height = 2 },
+            .input_config = .{ .height = 2 },
             .expected_graph =
             \\ 2.00 ┼ 
             \\ 1.00 ┼ 
@@ -643,7 +640,6 @@ test "plot" {
             },
             // TODO: test with nil height
             .input_config = .{
-                .width = 0,
                 .height = 1,
                 .caption = "override 0 height",
             },
