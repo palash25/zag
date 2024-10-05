@@ -197,6 +197,5 @@ test "color" {
     for (test_cases) |tc| {
         const actual_string = try tc.input_color.toString();
         try testing.expectEqualSlices(u8, tc.expected_string, actual_string);
-        std.debug.print("\n{s} TEST COLOR\n", .{actual_string});
     }
 }

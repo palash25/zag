@@ -280,12 +280,12 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
             const value = horizontal[idx];
             if (value.color != c) {
                 c = value.color;
-                try lines.appendSlice(c.toString());
+                try lines.appendSlice(try c.toString());
             }
             try lines.appendSlice(value.text);
         }
 
-        if (c != AnsiColor.Default) try lines.appendSlice(AnsiColor.Default.toString());
+        if (c != AnsiColor.Default) try lines.appendSlice(try AnsiColor.Default.toString());
     }
 
     if (config.caption) |caption| {
@@ -293,10 +293,10 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         try lines.appendNTimes(' ', config.offset);
 
         if (caption.len < len_max) try lines.appendNTimes(' ', ((len_max - caption.len) / 2));
-        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(config.caption_color.toString());
+        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(try config.caption_color.toString());
 
         try lines.appendSlice(caption);
-        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(AnsiColor.Default.toString());
+        if (config.caption_color != AnsiColor.Default) try lines.appendSlice(try AnsiColor.Default.toString());
     }
     //print("PLOT\n=======================================\n", .{});
     //for (plot, 0..) |p, j| for (p, 0..) |c, k| {
@@ -327,7 +327,6 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
         const before = math.floor(spring);
         const after = math.ceil(spring);
         const at_point = spring - before;
-        // interpolated_data[i] = anon_func(data[@as(usize, @intFromFloat(before))], data[@as(usize, @intFromFloat(after))], at_point);
         //print("SF: {d:.3} | SPRING: {d} | BEFORE: {} | AFTER:  {} | AT:  {}\n", .{ spring_factor, spring, before, after, at_point });
         interpolated_data[i] = linearInterpolate(data[@as(usize, @intFromFloat(before))], data[@as(usize, @intFromFloat(after))], at_point);
     }
@@ -391,7 +390,12 @@ test "plot" {
         \\ -1.00 ┤   ││      
         \\ -2.00 ┤   ╰╯      
         },
-        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 4, 5, 6, 9, 4, 0, 6, 1, 5, 3, 6, 2 }}, .input_config = .{
+        .{ .input_series = &[_][]const f64{&[_]f64{
+            2,  1, 1, 2, -2, 5, 7,
+            11, 3, 7, 4, 5,  6, 9,
+            4,  0, 6, 1, 5,  3, 6,
+            2,
+        }}, .input_config = .{
             .width = 0,
             .height = 13,
             .caption = "Plot with zag",
@@ -413,7 +417,10 @@ test "plot" {
         \\       Plot with zag
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 0.2, 0.1, 0.2, 2, -0.9, 0.7, 0.91, 0.3, 0.7, 0.4, 0.5 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                0.2,  0.1, 0.2, 2,   -0.9, 0.7,
+                0.91, 0.3, 0.7, 0.4, 0.5,
+            }},
             .input_config = .{ .width = 0, .height = 2 },
             .expected_graph =
             \\  2.00 ┤  ╭╮ ╭╮    
@@ -422,7 +429,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                2,  1, 1, 2, -2, 5, 7,
+                11, 3, 7, 1,
+            }},
             .input_config = .{ .width = 0, .height = 4 },
             .expected_graph =
             \\ 11.00 ┤      ╭╮   
@@ -433,7 +443,11 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 0.453, 0.141, 0.951, 0.251, 0.223, 0.581, 0.771, 0.191, 0.393, 0.617, 0.478 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                0.453, 0.141, 0.951, 0.251,
+                0.223, 0.581, 0.771, 0.191,
+                0.393, 0.617, 0.478,
+            }},
             .input_config = .{ .width = 0, .height = 8 },
             .expected_graph =
             \\ 0.95 ┤ ╭╮        
@@ -448,7 +462,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 0.01, 0.004, 0.003, 0.0042, 0.0083, 0.0033, 0.0079 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                0.01,   0.004,  0.003,  0.0042,
+                0.0083, 0.0033, 0.0079,
+            }},
             .input_config = .{ .width = 0, .height = 7 },
             .expected_graph =
             \\ 0.010 ┼╮      
@@ -462,7 +479,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 192, 431, 112, 449, -122, 375, 782, 123, 911, 1711, 172 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                192, 431, 112, 449,  -122, 375,
+                782, 123, 911, 1711, 172,
+            }},
             // height was provided
             .input_config = .{ .width = 0, .height = 10 },
             .expected_graph =
@@ -481,14 +501,10 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{
-                0.3189989805,
-                0.149949026,
-                0.30142492354,
-                0.195129182935,
-                0.3142492354,
-                0.1674974513,
-                0.3142492354,
-                0.1474974513,
+                0.3189989805,  0.149949026,
+                0.30142492354, 0.195129182935,
+                0.3142492354,  0.1674974513,
+                0.3142492354,  0.1474974513,
                 0.3047974513,
             }},
             .input_config = .{
@@ -508,12 +524,8 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{
-                -0.000018527,
-                -0.021,
-                -0.00123,
-                0.00000021312,
-                -0.0434321234,
-                -0.032413241234,
+                -0.000018527,  -0.021,        -0.00123,
+                0.00000021312, -0.0434321234, -0.032413241234,
                 0.0000234234,
             }},
             .input_config = .{
@@ -531,66 +543,21 @@ test "plot" {
         },
         .{
             .input_series = &[_][]const f64{&[_]f64{
-                57.76,
-                54.04,
-                56.31,
-                57.02,
-                59.5,
-                52.63,
-                52.97,
-                56.44,
-                56.75,
-                52.96,
-                55.54,
-                55.09,
-                58.22,
-                56.85,
-                60.61,
-                59.62,
-                59.73,
-                59.93,
-                56.3,
-                54.69,
-                55.32,
-                54.03,
-                50.98,
-                50.48,
-                54.55,
-                47.49,
-                55.3,
-                46.74,
-                46,
-                45.8,
-                49.6,
-                48.83,
-                47.64,
-                46.61,
-                54.72,
-                42.77,
-                50.3,
-                42.79,
-                41.84,
-                44.19,
-                43.36,
-                45.62,
-                45.09,
-                44.95,
-                50.36,
-                47.21,
-                47.77,
-                52.04,
-                47.46,
-                44.19,
-                47.22,
-                45.55,
-                40.65,
-                39.64,
-                37.26,
-                40.71,
-                42.15,
-                36.45,
-                39.14,
-                36.62,
+                57.76, 54.04, 56.31, 57.02,
+                59.5,  52.63, 52.97, 56.44,
+                56.75, 52.96, 55.54, 55.09,
+                58.22, 56.85, 60.61, 59.62,
+                59.73, 59.93, 56.3,  54.69,
+                55.32, 54.03, 50.98, 50.48,
+                54.55, 47.49, 55.3,  46.74,
+                46,    45.8,  49.6,  48.83,
+                47.64, 46.61, 54.72, 42.77,
+                50.3,  42.79, 41.84, 44.19,
+                43.36, 45.62, 45.09, 44.95,
+                50.36, 47.21, 47.77, 52.04,
+                47.46, 44.19, 47.22, 45.55,
+                40.65, 39.64, 37.26, 40.71,
+                42.15, 36.45, 39.14, 36.62,
             }},
             .input_config = .{
                 // TODO: original test case wanted to check for
@@ -628,7 +595,11 @@ test "plot" {
         },
         .{
             // TODO: fix precision
-            .input_series = &[_][]const f64{&[_]f64{ -0.000018527, -0.021, -0.00123, 0.00000021312, -0.0434321234, -0.032413241234, 0.0000234234 }},
+            .input_series = &[_][]const f64{&[_]f64{
+                -0.000018527,  -0.021,        -0.00123,
+                0.00000021312, -0.0434321234, -0.032413241234,
+                0.0000234234,
+            }},
             .input_config = .{ .width = 45, .height = 5, .precision = 5 },
             .expected_graph =
             \\  0.000023423 ┼─╮           ╭────────╮                    ╭ 
