@@ -1,4 +1,5 @@
 const std = @import("std");
+const testing = std.testing;
 
 pub const AnsiColor = enum(u8) {
     Default = 0,
@@ -143,30 +144,59 @@ pub const AnsiColor = enum(u8) {
     Yellow = 11,
     YellowGreen = 149,
 
-    pub fn toString(c: AnsiColor) []const u8 {
-        if (c == AnsiColor.Default) {
+    pub fn toString(self: AnsiColor) ![]const u8 {
+        if (self == AnsiColor.Default) {
             return "\x1b[0m";
         }
-        //var color = c;
-        //if (color == AnsiColor.Black) {
-        //    color = AnsiColor.Default;
-        //}
+        const color_u8 = @as(u8, @intFromEnum(self));
 
-        //if (color <= AnsiColor.Silver) {
-        //    // 3-bit color
-        //    var buf: [10]u8 = undefined;
-        //    return std.fmt.bufPrint(&buf, "\x1b[{}m", .{30 + @as(u8, color)}) catch unreachable;
-        //}
+        if (color_u8 <= @as(u8, @intFromEnum(AnsiColor.Silver))) {
+            // 3-bit color
+            var buf: [16]u8 = undefined;
+            return std.fmt.bufPrintZ(&buf, "\x1b[{d}m", .{30 + color_u8}) catch unreachable;
+        }
 
-        //if (color <= AnsiColor.White) {
-        //    // 4-bit color
-        //    var buf: [10]u8 = undefined;
-        //    return std.fmt.bufPrint(&buf, "\x1b[{}m", .{82 + @as(u8, color)}) catch unreachable;
-        //}
-
+        if (color_u8 <= @as(u8, @intFromEnum(AnsiColor.White))) {
+            // 4-bit color
+            var buf: [16]u8 = undefined;
+            return std.fmt.bufPrintZ(&buf, "\x1b[{d}m", .{82 + color_u8}) catch unreachable;
+        }
+        //std.debug.print("{s}", .{"\x1B[38;5;159m /usr/local/bin/zig\x1B[0m\n"});
+        var buf: [16]u8 = undefined;
         // 8-bit color
-        //var buf: [16]u8 = undefined;
-        //return std.fmt.bufPrint(&buf, "\x1b[38;5;{}m", .{@as(u8, color)}) catch unreachable;
-        return " ";
+        return std.fmt.bufPrint(&buf, "\x1b[38;5;{d}m", .{color_u8}) catch unreachable;
     }
 };
+
+test "color" {
+    const TestCase = struct {
+        input_color: AnsiColor,
+        expected_string: []const u8,
+    };
+
+    const test_cases = [_]TestCase{
+        .{
+            .input_color = AnsiColor.YellowGreen,
+            .expected_string = "\x1b[38;5;149m",
+        },
+        .{
+            .input_color = AnsiColor.Default,
+            .expected_string = "\x1b[0m",
+        },
+        .{
+            .input_color = AnsiColor.Red,
+            .expected_string = "\x1b[91m",
+        },
+        // TODO make 3 bit colors work
+        //.{
+        //    .input_color = AnsiColor.Silver,
+        //    .expected_string = "\x1b[91m",
+        //},
+    };
+
+    for (test_cases) |tc| {
+        const actual_string = try tc.input_color.toString();
+        try testing.expectEqualSlices(u8, tc.expected_string, actual_string);
+        std.debug.print("\n{s} TEST COLOR\n", .{actual_string});
+    }
+}

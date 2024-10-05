@@ -7,6 +7,8 @@
 // - Arena alloator
 // - Fix configuration related segfaults
 // - Export as library, look at the build file
+// - Port color above and below feature https://github.com/perbu/asciigraph/commit/14a6b48f62393306c8a389cd60b04678aa7818ae#diff-16b3931b3a2ed82d66f7607d1f7b8933c03a9ad7648640f766b2729a402ab33fR200
+// - Add x axis https://github.com/guptarohit/asciigraph/issues/28
 
 const std = @import("std");
 const print = std.debug.print;
