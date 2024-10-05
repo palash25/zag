@@ -82,7 +82,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         max = @max(max, std.mem.max(f64, series));
     }
 
-    // LB, UB is only there in Go impl
     if (config.lower_bound) |lb| min = @min(min, lb.*);
     if (config.upper_bound) |ub| max = @max(max, ub.*);
 
@@ -97,6 +96,7 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
             config.setHeight(@intFromFloat(interval));
         }
     }
+    print("INTERVAL {d} HEIGHT: {d} \n", .{ interval, config.height });
 
     if (config.offset <= 0) config.offset = 3;
 
@@ -465,7 +465,6 @@ test "plot" {
                 192, 431, 112, 449,  -122, 375,
                 782, 123, 911, 1711, 172,
             }},
-            // height was provided
             .input_config = .{ .height = 10 },
             .expected_graph =
             \\ 1711 ┤        ╭╮ 
@@ -599,8 +598,7 @@ test "plot" {
                 &[_]f64{1},
                 &[_]f64{2},
             },
-            // TODO: test with nil options
-            .input_config = .{ .height = 2 },
+            .input_config = .{},
             .expected_graph =
             \\ 2.00 ┼ 
             \\ 1.00 ┼ 
@@ -613,10 +611,8 @@ test "plot" {
                 &[_]f64{ 2, 3, 4, 3, 2 },
                 &[_]f64{ 4, 5, 6, 7, 6, 5, 4 },
             },
-            // TODO: test with nil height
             .input_config = .{
                 .width = 21,
-                .height = 7,
                 .caption = "interpolation test",
             },
             .expected_graph =
