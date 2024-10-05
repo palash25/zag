@@ -1,6 +1,6 @@
 // TODO
 // - Add legend
-// - Fix Plot wrapper
+// - Fix Plot() wrapper
 // - CLI (should process real time data)
 // - Fix color toString() method
 // - Error handling
@@ -91,11 +91,9 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     if (config.height <= 0) {
         // can this cast be removed?
         if (@as(u64, @intFromFloat(interval)) <= 0) {
-            print("INTERVAL {d:.2} cfg.height: {d}  max {d}  min {d}\n", .{ interval, config.height, max, min });
             const power_of_10 = std.math.pow(u64, 10, @as(u64, @intFromFloat(@ceil((-std.math.log10(interval))))));
             config.setHeight(@intFromFloat(interval * @as(f64, @floatFromInt(power_of_10))));
         } else {
-            print("INTERVAL {d:.2}", .{interval});
             config.setHeight(@intFromFloat(interval));
         }
     }
@@ -110,12 +108,10 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     // used later in data plotting step
     const scaled_min = math.round(min * ratio);
     const scaled_max = math.round(max * ratio);
-    print("\nsmin {d} smax {d}\n", .{ scaled_min, scaled_max });
     const intmin: i64 = @intFromFloat(scaled_min);
     const intmax: i64 = @intFromFloat(scaled_max);
     const rows = @as(u64, @abs(intmax - intmin));
     const width = len_max + config.offset; // used in join cols step
-    print("ratio {d} intmin {d} intmax {d} rows {d} width {d}\n", .{ ratio, intmin, intmax, rows, width });
 
     const plot = try allocator.alloc([]cell, rows + 1);
     for (plot) |*row| {
@@ -152,7 +148,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     const max_num_length = (try std.fmt.bufPrint(&maxbuf, "{[0]d:.[1]}", .{ max, precision })).len;
     const min_num_length = (try std.fmt.bufPrint(&minbuf, "{[0]d:.[1]}", .{ min, precision })).len;
     const max_width = @max(max_num_length, min_num_length);
-    print("MXW {d}\n", .{max_width});
 
     var i = intmin;
     while (i < intmax + 1) : (i += 1) {
@@ -333,16 +328,6 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     interpolated_data[fit_count - 1] = data[data.len - 1];
     return interpolated_data;
 }
-
-// Drawing characters and their hex
-// ─  \xe2\x94\x80
-// ┼  \xe2\x94\xbc
-// ╰  \xe2\x95\xb0
-// ╮  \xe2\x95\xae
-// space \x20
-// \x0A for newline (LF)
-// \x0D for carriage return (CR)
-// \x09 for tab
 
 test "plot" {
     // TODO:
