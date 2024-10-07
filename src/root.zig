@@ -315,16 +315,6 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
-test "p" {
-    const cfg = @constCast(&Config{
-        .width = 15,
-        .height = 4,
-    });
-    const a = try Plot(&[_]f64{ 1, 1, 1, 1, 1 }, cfg);
-    std.debug.print("a: {s}\n", .{a});
-    try std.testing.expectEqualStrings(a, " 1.00 ┼──────────────\x20");
-}
-
 test "plot" {
     const TestCase = struct {
         input_series: []const f64,
