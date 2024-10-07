@@ -74,7 +74,20 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     if (config.upper_bound) |ub| max = @max(max, ub.*);
 
     const interval = @abs(max - min);
-    if (config.height == 0) config.setHeight(@intFromFloat(interval));
+    // In case height is not provided (default = 0) we calculate it using the interval
+    // (1) If the interval between (0 to 1) we calculate height using the formula below
+    // (2) In all other cases height = interval
+    // In this first case we don't include the case where interval = 0 (i.e. straight line graph)
+    // because it causes an error while calculating the log and we can simply work around it by
+    // setting height as interval.
+    if (config.height <= 0) {
+        if (interval <= 1 and interval > 0) {
+            const power_of_10 = std.math.pow(u64, 10, @as(u64, @intFromFloat(@ceil((-std.math.log10(interval))))));
+            config.setHeight(@intFromFloat(interval * @as(f64, @floatFromInt(power_of_10))));
+        } else {
+            config.setHeight(@intFromFloat(interval));
+        }
+    }
     //print("INTERVAL {d} HEIGHT: {d} \n", .{ interval, config.height });
 
     if (config.offset <= 0) config.offset = 3;
@@ -600,6 +613,22 @@ test "plot" {
         \\ 2.00 ┤         
         \\ 1.00 ┤ ╭─╴     
         \\ 0.00 ┼─╯       
+        },
+        .{ .input_series = &[_]f64{
+            0.1, 0.2, 0.3,           math.nan(f64), 0.5,
+            0.6, 0.7, math.nan(f64), math.nan(f64), 0.9,
+            1,
+        }, .input_config = .{}, .expected_graph = 
+        \\ 1.00 ┤         ╭ 
+        \\ 0.90 ┤        ╶╯ 
+        \\ 0.80 ┤           
+        \\ 0.70 ┤     ╭╴    
+        \\ 0.60 ┤    ╭╯     
+        \\ 0.50 ┤   ╶╯      
+        \\ 0.40 ┤           
+        \\ 0.30 ┤ ╭╴        
+        \\ 0.20 ┤╭╯         
+        \\ 0.10 ┼╯          
         },
     };
 
