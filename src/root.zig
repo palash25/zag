@@ -1,15 +1,3 @@
-// TODO
-// - Add legend
-// - Fix Plot() wrapper
-// - CLI (should process real time data)
-// - Fix color toString() method
-// - Error handling
-// - Arena alloator
-// - Fix configuration related segfaults
-// - Export as library, look at the build file
-// - Port color above and below feature https://github.com/perbu/asciigraph/commit/14a6b48f62393306c8a389cd60b04678aa7818ae#diff-16b3931b3a2ed82d66f7607d1f7b8933c03a9ad7648640f766b2729a402ab33fR200
-// - Add x axis https://github.com/guptarohit/asciigraph/issues/28
-
 const std = @import("std");
 const print = std.debug.print;
 const math = std.math;
@@ -44,9 +32,9 @@ pub const Config = struct {
     }
 };
 
-//pub fn Plot(series: []const f64, config: Config) ![]u8 {
-//    return PlotMany(&[1][]const f64{series}, config);
-//}
+pub fn Plot(series: []const f64, config: *Config) ![]u8 {
+    return PlotMany(&[_][]const f64{series}, config);
+}
 
 pub const cell = struct {
     text: []u8,
@@ -327,22 +315,27 @@ fn interpolateData(allocator: std.mem.Allocator, data: []f64, fit_count: usize) 
     return interpolated_data;
 }
 
+test "p" {
+    const cfg = @constCast(&Config{
+        .width = 15,
+        .height = 4,
+    });
+    const a = try Plot(&[_]f64{ 1, 1, 1, 1, 1 }, cfg);
+    std.debug.print("a: {s}\n", .{a});
+    try std.testing.expectEqualStrings(a, " 1.00 ┼──────────────\x20");
+}
+
 test "plot" {
-    // TODO:
-    // test disjoint graphs
-    // test colors
-    // test legends
     const TestCase = struct {
-        input_series: []const []const f64,
+        input_series: []const f64,
         input_config: Config,
         expected_graph: []const u8,
     };
-
     // all test cases with multiline string expected output
     // are whitespace sensitive and should not be edited
     const test_cases = [_]TestCase{
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 1, 1, 1, 1, 1 }},
+            .input_series = &[_]f64{ 1, 1, 1, 1, 1 },
             .input_config = .{
                 .width = 15,
                 .height = 4,
@@ -350,11 +343,11 @@ test "plot" {
             .expected_graph = " 1.00 ┼──────────────\x20",
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{ 0, 0, 0, 0, 0 }},
+            .input_series = &[_]f64{ 0, 0, 0, 0, 0 },
             .input_config = .{ .width = 5, .height = 4 },
             .expected_graph = " 0.00 ┼────\x20",
         },
-        .{ .input_series = &[_][]const f64{&[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }}, .input_config = .{
+        .{ .input_series = &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }, .input_config = .{
             .width = 0,
             .height = 13,
         }, .expected_graph = 
@@ -373,12 +366,12 @@ test "plot" {
         \\ -1.00 ┤   ││      
         \\ -2.00 ┤   ╰╯      
         },
-        .{ .input_series = &[_][]const f64{&[_]f64{
+        .{ .input_series = &[_]f64{
             2,  1, 1, 2, -2, 5, 7,
             11, 3, 7, 4, 5,  6, 9,
             4,  0, 6, 1, 5,  3, 6,
             2,
-        }}, .input_config = .{
+        }, .input_config = .{
             .height = 13,
             .caption = "Plot with zag",
         }, .expected_graph = 
@@ -399,10 +392,10 @@ test "plot" {
         \\       Plot with zag
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 0.2,  0.1, 0.2, 2,   -0.9, 0.7,
                 0.91, 0.3, 0.7, 0.4, 0.5,
-            }},
+            },
             .input_config = .{ .height = 2 },
             .expected_graph =
             \\  2.00 ┤  ╭╮ ╭╮    
@@ -411,10 +404,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 2,  1, 1, 2, -2, 5, 7,
                 11, 3, 7, 1,
-            }},
+            },
             .input_config = .{ .height = 4 },
             .expected_graph =
             \\ 11.00 ┤      ╭╮   
@@ -425,11 +418,11 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 0.453, 0.141, 0.951, 0.251,
                 0.223, 0.581, 0.771, 0.191,
                 0.393, 0.617, 0.478,
-            }},
+            },
             .input_config = .{ .height = 8 },
             .expected_graph =
             \\ 0.95 ┤ ╭╮        
@@ -444,10 +437,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 0.01,   0.004,  0.003,  0.0042,
                 0.0083, 0.0033, 0.0079,
-            }},
+            },
             .input_config = .{ .height = 7 },
             .expected_graph =
             \\ 0.010 ┼╮      
@@ -461,10 +454,10 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 192, 431, 112, 449,  -122, 375,
                 782, 123, 911, 1711, 172,
-            }},
+            },
             .input_config = .{ .height = 10 },
             .expected_graph =
             \\ 1711 ┤        ╭╮ 
@@ -481,13 +474,13 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 0.3189989805,  0.149949026,
                 0.30142492354, 0.195129182935,
                 0.3142492354,  0.1674974513,
                 0.3142492354,  0.1474974513,
                 0.3047974513,
-            }},
+            },
             .input_config = .{
                 .width = 30,
                 .height = 5,
@@ -504,11 +497,11 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 -0.000018527,  -0.021,        -0.00123,
                 0.00000021312, -0.0434321234, -0.032413241234,
                 0.0000234234,
-            }},
+            },
             .input_config = .{
                 .width = 45,
                 .height = 5,
@@ -523,7 +516,7 @@ test "plot" {
             ,
         },
         .{
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 57.76, 54.04, 56.31, 57.02,
                 59.5,  52.63, 52.97, 56.44,
                 56.75, 52.96, 55.54, 55.09,
@@ -539,7 +532,7 @@ test "plot" {
                 47.46, 44.19, 47.22, 45.55,
                 40.65, 39.64, 37.26, 40.71,
                 42.15, 36.45, 39.14, 36.62,
-            }},
+            },
             .input_config = .{
                 // TODO: original test case wanted to check for
                 // negative width, height and offset
@@ -576,11 +569,11 @@ test "plot" {
         },
         .{
             // TODO: fix precision
-            .input_series = &[_][]const f64{&[_]f64{
+            .input_series = &[_]f64{
                 -0.000018527,  -0.021,        -0.00123,
                 0.00000021312, -0.0434321234, -0.032413241234,
                 0.0000234234,
-            }},
+            },
             .input_config = .{ .width = 45, .height = 5, .precision = 5 },
             .expected_graph =
             \\  0.000023423 ┼─╮           ╭────────╮                    ╭ 
@@ -591,6 +584,41 @@ test "plot" {
             \\ -0.043432123 ┤                            ╰───╯            
             ,
         },
+        .{
+            // TODO: when default height starts working then remove the height
+            // from config and in case of a calculated height coming to be 0
+            // default it to 1???
+            .input_series = &[_]f64{ 0.2, 0.3, 0.2 },
+            // TODO: test with nil height
+            .input_config = .{
+                .height = 1,
+                .caption = "override 0 height",
+            },
+            .expected_graph =
+            \\ 0.30 ┤╭╮ 
+            \\ 0.20 ┼╯╰ 
+            \\   override 0 height
+            ,
+        },
+    };
+
+    for (test_cases) |tc| {
+        var config = tc.input_config;
+        const actual_graph = try Plot(tc.input_series, &config);
+        std.debug.print("\n\n{s}\n", .{actual_graph});
+        try std.testing.expectEqualStrings(tc.expected_graph, actual_graph);
+    }
+}
+
+test "plotmany" {
+    const TestCase = struct {
+        input_series: []const []const f64,
+        input_config: Config,
+        expected_graph: []const u8,
+    };
+    // all test cases with multiline string expected output
+    // are whitespace sensitive and should not be edited
+    const test_cases = [_]TestCase{
         // Test multiple line graphs
         .{
             .input_series = &[_][]const f64{
@@ -627,36 +655,12 @@ test "plot" {
             \\    interpolation test
             ,
         },
-        .{
-            // TODO: when default height starts working then remove the height
-            // from config and in case of a calculated height coming to be 0
-            // default it to 1???
-            .input_series = &[_][]const f64{
-                &[_]f64{ 0.2, 0.3, 0.2 },
-            },
-            // TODO: test with nil height
-            .input_config = .{
-                .height = 1,
-                .caption = "override 0 height",
-            },
-            .expected_graph =
-            \\ 0.30 ┤╭╮ 
-            \\ 0.20 ┼╯╰ 
-            \\   override 0 height
-            ,
-        },
     };
 
     for (test_cases) |tc| {
         var config = tc.input_config;
         const actual_graph = try PlotMany(tc.input_series, &config);
-
-        const alloc = testing.allocator;
-        const expected_normalized = try std.mem.replaceOwned(u8, alloc, tc.expected_graph, "\r\n", "\n");
-        const graph_normalized = try std.mem.replaceOwned(u8, alloc, actual_graph, "\r\n", "\n");
-        defer alloc.free(expected_normalized);
-        defer alloc.free(graph_normalized);
-        std.debug.print("\n\n{s}\n", .{graph_normalized});
-        try std.testing.expectEqualStrings(expected_normalized, graph_normalized);
+        std.debug.print("\n\n{s}\n", .{actual_graph});
+        try std.testing.expectEqualStrings(tc.expected_graph, actual_graph);
     }
 }

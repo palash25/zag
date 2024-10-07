@@ -58,7 +58,6 @@ pub const AnsiColor = enum(u8) {
     GreenYellow = 155,
     // Honeydew = 15,
     HotPink = 205,
-    IndianRed = 167,
     Indigo = 54,
     // Ivory = 15,
     Khaki = 222,
