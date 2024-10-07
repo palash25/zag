@@ -73,7 +73,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
     if (config.lower_bound) |lb| min = @min(min, lb.*);
     if (config.upper_bound) |ub| max = @max(max, ub.*);
 
-    // TODO: unit test
     const interval = @abs(max - min);
     if (config.height == 0) config.setHeight(@intFromFloat(interval));
     //print("INTERVAL {d} HEIGHT: {d} \n", .{ interval, config.height });
@@ -324,7 +323,11 @@ test "plot" {
             .input_config = .{},
             .expected_graph = " 0.00 ┼──── ",
         },
-        .{ .input_series = &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }, .input_config = .{
+        .{ .input_series = &[_]f64{
+            2, 1, 1,  2, -2,
+            5, 7, 11, 3, 7,
+            1,
+        }, .input_config = .{
             .width = 0,
             .height = 13,
         }, .expected_graph = 
@@ -566,7 +569,6 @@ test "plot" {
             // from config and in case of a calculated height coming to be 0
             // default it to 1???
             .input_series = &[_]f64{ 0.2, 0.3, 0.2 },
-            // TODO: test with nil height
             .input_config = .{
                 .height = 1,
                 .caption = "override 0 height",
@@ -576,6 +578,28 @@ test "plot" {
             \\ 0.20 ┼╯╰ 
             \\   override 0 height
             ,
+        },
+        // Discontinuous lines
+        .{
+            .input_series = &[_]f64{ 1, 1, math.nan(f64), 1, 1 },
+            .input_config = .{},
+            .expected_graph = " 1.00 ┼─╴╶─ ",
+        },
+        .{
+            .input_series = &[_]f64{ math.nan(f64), 1 },
+            .input_config = .{},
+            .expected_graph = " 1.00 ┤╶ ",
+        },
+        .{ .input_series = &[_]f64{
+            0,             0,             1, 1,
+            math.nan(f64), math.nan(f64), 3, 3,
+            4,
+        }, .input_config = .{}, .expected_graph = 
+        \\ 4.00 ┤       ╭ 
+        \\ 3.00 ┤     ╶─╯ 
+        \\ 2.00 ┤         
+        \\ 1.00 ┤ ╭─╴     
+        \\ 0.00 ┼─╯       
         },
     };
 
