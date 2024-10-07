@@ -75,16 +75,8 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
 
     // TODO: unit test
     const interval = @abs(max - min);
-    if (config.height <= 0) {
-        // can this cast be removed?
-        if (@as(u64, @intFromFloat(interval)) <= 0) {
-            const power_of_10 = std.math.pow(u64, 10, @as(u64, @intFromFloat(@ceil((-std.math.log10(interval))))));
-            config.setHeight(@intFromFloat(interval * @as(f64, @floatFromInt(power_of_10))));
-        } else {
-            config.setHeight(@intFromFloat(interval));
-        }
-    }
-    print("INTERVAL {d} HEIGHT: {d} \n", .{ interval, config.height });
+    if (config.height == 0) config.setHeight(@intFromFloat(interval));
+    //print("INTERVAL {d} HEIGHT: {d} \n", .{ interval, config.height });
 
     if (config.offset <= 0) config.offset = 3;
 
@@ -109,8 +101,6 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         row.* = line;
     }
 
-    // why this? figure out
-    // TESTED
     var log_max: f64 = math.log10(@max(max, min));
     if (min == @as(f64, @floatFromInt(0)) and max == @as(f64, @floatFromInt(0))) {
         log_max = @floatFromInt(-1);
@@ -326,16 +316,13 @@ test "plot" {
     const test_cases = [_]TestCase{
         .{
             .input_series = &[_]f64{ 1, 1, 1, 1, 1 },
-            .input_config = .{
-                .width = 15,
-                .height = 4,
-            },
-            .expected_graph = " 1.00 ┼──────────────\x20",
+            .input_config = .{},
+            .expected_graph = " 1.00 ┼──── ",
         },
         .{
             .input_series = &[_]f64{ 0, 0, 0, 0, 0 },
-            .input_config = .{ .width = 5, .height = 4 },
-            .expected_graph = " 0.00 ┼────\x20",
+            .input_config = .{},
+            .expected_graph = " 0.00 ┼──── ",
         },
         .{ .input_series = &[_]f64{ 2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 1 }, .input_config = .{
             .width = 0,
@@ -595,7 +582,7 @@ test "plot" {
     for (test_cases) |tc| {
         var config = tc.input_config;
         const actual_graph = try Plot(tc.input_series, &config);
-        std.debug.print("\n\n{s}\n", .{actual_graph});
+        //std.debug.print("\n\n{s}\n", .{actual_graph});
         try std.testing.expectEqualStrings(tc.expected_graph, actual_graph);
     }
 }
@@ -650,7 +637,7 @@ test "plotmany" {
     for (test_cases) |tc| {
         var config = tc.input_config;
         const actual_graph = try PlotMany(tc.input_series, &config);
-        std.debug.print("\n\n{s}\n", .{actual_graph});
+        //std.debug.print("\n\n{s}\n", .{actual_graph});
         try std.testing.expectEqualStrings(tc.expected_graph, actual_graph);
     }
 }
