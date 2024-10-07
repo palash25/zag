@@ -772,6 +772,30 @@ test "plotmany" {
             \\    interpolation test
             ,
         },
+        .{
+            .input_series = &[_][]const f64{
+                &[_]f64{ 0, 0, 2, 2, math.nan(f64) },
+                &[_]f64{ 1, 1, 1, 1, 1, 1, 1 },
+                &[_]f64{ math.nan(f64), math.nan(f64), math.nan(f64), 0, 0, 2, 2 },
+            },
+            .input_config = .{},
+            .expected_graph =
+            \\ 2.00 ┤ ╭─╴╭─ 
+            \\ 1.00 ┼────│─ 
+            \\ 0.00 ┼─╯╶─╯─ 
+            ,
+        },
+        .{
+            .input_series = &[_][]const f64{
+                &[_]f64{ 0, 0, 0 },
+                &[_]f64{ math.nan(f64), 0, 0 },
+                &[_]f64{ math.nan(f64), math.nan(f64), 0 },
+            },
+            .input_config = .{},
+            .expected_graph =
+            \\ 0.00 ┼╶╶ 
+            ,
+        },
     };
 
     for (test_cases) |tc| {
