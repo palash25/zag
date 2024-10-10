@@ -160,7 +160,7 @@ pub fn PlotMany(data: []const []const f64, config: *Config) ![]u8 {
         //const h = @max((config.offset - label.len), 0);
 
         // Set the y axis in the 2D matrix with label numbers in the column
-        // preceeding y axis marks `┤`. For example,
+        // preceeding y axis marks `┤`. For example a graph with y axis (0.0, 2.5, 5.0....)
         // ┌─────┬───┬──┬──┐
         // │"5.0"│"┤"│  │  │
         // └─────┴───┴──┴──┘
