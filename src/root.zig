@@ -691,7 +691,6 @@ test "plot" {
         \\ -2.00 ┤   ╰╯                 
         \\ -3.00 ┤                      
         },
-        // TODO: figure this out, why is the graph not bounded in this case?
         .{ .input_series = &[_]f64{
             2, 1, 1, 2, -2, 5, 7, 11, 3, 7, 4,
             5, 6, 9, 4, 0,  6, 1, 5,  3, 6, 2,
