@@ -5,7 +5,7 @@ This is a port of the [go module](https://github.com/guptarohit/asciigraph) whic
 
 ## Installation
 
-- Add zag dependency to your `build.zig.zon` file:
+Add zag dependency to your `build.zig.zon` file:
 ```zig
 .{
     // ...
@@ -17,7 +17,8 @@ This is a port of the [go module](https://github.com/guptarohit/asciigraph) whic
 }
 
 ```
-- Add zag as a module to your `build.zig` file:
+
+Add zag as a module to your `build.zig` file:
 
 ```zig
 const std = @import("std");
@@ -31,7 +32,8 @@ pub fn build(b: *std.Build) void {
 ```
 
 ## Usage (Library)
-- A simple graph
+
+#### A simple graph
 ```zig
 const std = @import("std");
 const zag = @import("zag");
@@ -65,7 +67,7 @@ pub fn main() !void {
  -2.00 ┤   ╰╯      
 ```
 
-- Discontinuous graphs
+#### Discontinuous graphs
 ```zig
 const std = @import("std");
 const math = std.math;
@@ -92,7 +94,7 @@ pub fn main() !void {
 ```
 
 
-- Mutiple series
+#### Mutiple series
 ```zig
 const std = @import("std");
 const zag = @import("zag");
@@ -122,7 +124,7 @@ pub fn main() !void {
 
 Zag also supports various options to customise the graphs. For example:
 
-- Set custom height, width and caption
+#### Set custom height, width and caption
 ```zig
 const std = @import("std");
 const zag = @import("zag");
@@ -155,7 +157,7 @@ pub fn main() !void {
      Plot with custom height and width
 ```
 
-- Set custom precision
+#### Set custom precision
 ```zig
 const std = @import("std");
 const math = std.math;
@@ -182,7 +184,7 @@ pub fn main() !void {
 -0.043432 ┤                            ╰───╯            
 ```
 
-- Set custom bounds. (**Note:** Bounds are only overriden if they are a part of a superset of y-axis values, if not the graph stays as is and bounds are essentially ignored. Don't expect the graph to be redacted if supplying bounds)
+#### Set custom bounds
 
 ```zig
 const std = @import("std");
@@ -190,6 +192,9 @@ const math = std.math;
 const zag = @import("zag");
 const config = zag.Config;
 
+// Bounds are only overriden if they are a part of a superset of y-axis values,
+// if not the graph stays as is and bounds are essentially ignored.
+// Don't expect the graph to be redacted if supplying bounds.
 pub fn main() !void {
     var cfg = config{
         .lower_bound = @constCast(&@as(f64, -3)),
