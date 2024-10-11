@@ -474,7 +474,7 @@ test "plot" {
             .input_config = .{
                 .width = 30,
                 .height = 5,
-                .caption = "Plot with custom height and widht",
+                .caption = "Plot with custom height and width",
             },
             .expected_graph =
             \\ 0.32 ┼╮            ╭─╮     ╭╮     ╭ 
@@ -483,7 +483,7 @@ test "plot" {
             \\ 0.22 ┤  │ ╭╯   ╰─╯    ╰╮╭╯   ╰╮ ╭╯  
             \\ 0.18 ┤  ╰─╯            ╰╯     ╰─╯   
             \\ 0.15 ┤                              
-            \\   Plot with custom height and widht
+            \\   Plot with custom height and width
             ,
         },
         .{
