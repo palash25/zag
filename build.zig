@@ -17,6 +17,16 @@ pub fn build(b: *std.Build) void {
     _ = b.addModule("zag", .{ .root_source_file = b.path("src/root.zig") });
     b.installArtifact(lib);
 
+    const exe = b.addExecutable(.{
+        .name = "zag",
+        .root_source_file = b.path("src/cli.zig"),
+        .target = target,
+        .optimize = optimize,
+    });
+    const clap = b.dependency("clap", .{});
+    exe.root_module.addImport("clap", clap.module("clap"));
+    b.installArtifact(exe);
+
     const lib_unit_tests = b.addTest(.{
         .root_source_file = b.path("src/root.zig"),
         .target = target,

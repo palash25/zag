@@ -1,7 +1,12 @@
 .{
     .name = "zag",
     .version = "0.1.0",
-    .dependencies = .{},
+    .dependencies = .{
+        .clap = .{
+            .url = "git+https://github.com/Hejsil/zig-clap#4ec4273a8a3b0ab02f1a7e49e971da8b5a71a034",
+            .hash = "1220f26d3185d87c40258791ff83a2e03b67e7a9a6973f7a790eabdee4f5e643e84b",
+        },
+    },
     .paths = .{
         "build.zig",
         "build.zig.zon",
